@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1059058349618",
+    "project_id": "wissal-s-shop",
+    "storage_bucket": "wissal-s-shop.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1059058349618:android:a75927d22a2daefc38ee2b",
+        "android_client_info": {
+          "package_name": "com.example.wissal_s_shop"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD5TkUvuWPeG_SQScaq4KUYbO1Eu1tfM1M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
