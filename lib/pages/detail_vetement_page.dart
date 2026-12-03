@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/vetement.dart';
-
+import '../services/panier_service.dart';
 class DetailVetementPage extends StatelessWidget {
   final Vetement vetement;
 
@@ -105,15 +105,31 @@ class DetailVetementPage extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Le panier sera connecté à cette étape.',
-                      ),
-                    ),
-                  );
-                },
+                
+onPressed: () async {
+  try {
+    await PanierService().ajouterAuPanier(vetement);
+
+    if (!context.mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Vêtement ajouté au panier.'),
+      ),
+    );
+  } catch (e) {
+    if (!context.mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Impossible d’ajouter ce vêtement au panier.',
+        ),
+      ),
+    );
+  }
+},
+
                 style: ElevatedButton.styleFrom(
                   backgroundColor: couleurNoir,
                   foregroundColor: Colors.white,

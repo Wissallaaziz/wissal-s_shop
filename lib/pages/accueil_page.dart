@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+
 import 'acheter_page.dart';
+import 'panier_page.dart';
+
 class AccueilPage extends StatefulWidget {
   const AccueilPage({super.key});
 
@@ -84,19 +87,11 @@ class _AccueilPageState extends State<AccueilPage> {
   }
 
   Widget _construirePageAcheter() {
-  return const AcheterPage();
-}
+    return const AcheterPage();
+  }
 
   Widget _construirePagePanier() {
-    return const Center(
-      child: Text(
-        'Votre panier est vide',
-        style: TextStyle(
-          fontSize: 16,
-          color: Color(0xFF22201E),
-        ),
-      ),
-    );
+    return const PanierPage();
   }
 
   Widget _construirePageProfil() {
