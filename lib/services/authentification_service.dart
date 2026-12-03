@@ -15,10 +15,9 @@ class AuthentificationService {
       );
 
       return resultat.user;
-    } on FirebaseAuthException catch (e) {
-      print('Erreur de connexion : ${e.message}');
-      return null;
-    }
+   } on FirebaseAuthException {
+  return null;
+   }
   }
 
   Future<void> seDeconnecter() async {
