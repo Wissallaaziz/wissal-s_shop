@@ -2,9 +2,15 @@ import 'package:flutter/material.dart';
 import 'profil_page.dart';
 import 'acheter_page.dart';
 import 'panier_page.dart';
+import 'ajouter_vetement_page.dart';
 
 class AccueilPage extends StatefulWidget {
-  const AccueilPage({super.key});
+  final String role;
+
+  const AccueilPage({
+    super.key,
+    required this.role,
+  });
 
   @override
   State<AccueilPage> createState() => _AccueilPageState();
@@ -32,7 +38,6 @@ class _AccueilPageState extends State<AccueilPage> {
 
     return Scaffold(
       backgroundColor: couleurFond,
-
       appBar: AppBar(
         backgroundColor: couleurFond,
         elevation: 0,
@@ -47,9 +52,23 @@ class _AccueilPageState extends State<AccueilPage> {
           ),
         ),
       ),
-
       body: pages[_indexSelectionne],
-
+      floatingActionButton: widget.role == 'admin'
+          ? FloatingActionButton(
+              backgroundColor: couleurNoir,
+              foregroundColor: Colors.white,
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) =>
+                        const AjouterVetementPage(),
+                  ),
+                );
+              },
+              child: const Icon(Icons.add),
+            )
+          : null,
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _indexSelectionne,
         onTap: (index) {
@@ -95,6 +114,6 @@ class _AccueilPageState extends State<AccueilPage> {
   }
 
   Widget _construirePageProfil() {
-  return const ProfilPage();
-}
+    return const ProfilPage();
+  }
 }

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../services/authentification_service.dart';
 import 'accueil_page.dart';
 
@@ -36,32 +38,68 @@ class _ConnexionPageState extends State<ConnexionPage> {
       _chargement = true;
     });
 
-    final utilisateur =
-        await _authentificationService.seConnecter(
-      email: _emailController.text.trim(),
-      motDePasse: _motDePasseController.text,
-    );
+    try {
+      // Connexion avec Firebase Authentication
+      final utilisateur =
+          await _authentificationService.seConnecter(
+        email: _emailController.text.trim(),
+        motDePasse: _motDePasseController.text,
+      );
 
-    if (!mounted) return;
+      if (utilisateur == null) {
+        throw Exception('Identifiants incorrects.');
+      }
 
-    setState(() {
-      _chargement = false;
-    });
+      // Récupération du profil dans Firestore
+      final document = await FirebaseFirestore.instance
+          .collection('utilisateurs')
+          .doc(utilisateur.uid)
+          .get();
 
-    if (utilisateur != null) {
+      if (!document.exists) {
+        throw Exception('Profil utilisateur introuvable.');
+      }
+
+      // Récupération du rôle
+      final String role =
+          document.data()?['role'] as String? ?? '';
+
+      if (role != 'admin' && role != 'user') {
+        throw Exception('Rôle utilisateur invalide.');
+      }
+
+      if (!mounted) return;
+
+      // Redirection vers l'accueil
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (context) => const AccueilPage(),
+          builder: (context) => AccueilPage(role: role),
         ),
       );
-    } else {
+    } catch (erreur) {
+      try {
+        await _authentificationService.seDeconnecter();
+      } catch (_) {
+        // La déconnexion ne doit pas bloquer l'affichage de l'erreur.
+      }
+
+      if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Identifiants incorrects'),
+        SnackBar(
+          content: Text(
+            erreur.toString().replaceFirst('Exception: ', ''),
+          ),
           backgroundColor: Colors.red,
         ),
       );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _chargement = false;
+        });
+      }
     }
   }
 
@@ -86,7 +124,6 @@ class _ConnexionPageState extends State<ConnexionPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  // Identité de la boutique
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -111,8 +148,7 @@ class _ConnexionPageState extends State<ConnexionPage> {
                       ),
                       const SizedBox(width: 12),
                       const Column(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             'WISSAL’S SHOP',
@@ -139,7 +175,6 @@ class _ConnexionPageState extends State<ConnexionPage> {
 
                   const SizedBox(height: 65),
 
-                  // Titre de connexion
                   const Text(
                     'Bienvenue',
                     textAlign: TextAlign.center,
@@ -164,12 +199,10 @@ class _ConnexionPageState extends State<ConnexionPage> {
 
                   const SizedBox(height: 40),
 
-                  // Formulaire de connexion
                   Form(
                     key: _formulaireKey,
                     child: Column(
-                      crossAxisAlignment:
-                          CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
                           'ADRESSE E-MAIL',
@@ -185,8 +218,7 @@ class _ConnexionPageState extends State<ConnexionPage> {
 
                         TextFormField(
                           controller: _emailController,
-                          keyboardType:
-                              TextInputType.emailAddress,
+                          keyboardType: TextInputType.emailAddress,
                           decoration: _decorationChamp(
                             'Votre adresse e-mail',
                           ),
@@ -195,7 +227,6 @@ class _ConnexionPageState extends State<ConnexionPage> {
                                 valeur.trim().isEmpty) {
                               return 'Veuillez saisir votre e-mail';
                             }
-
                             return null;
                           },
                         ),
@@ -237,25 +268,21 @@ class _ConnexionPageState extends State<ConnexionPage> {
                             ),
                           ),
                           validator: (valeur) {
-                            if (valeur == null ||
-                                valeur.isEmpty) {
+                            if (valeur == null || valeur.isEmpty) {
                               return 'Veuillez saisir votre mot de passe';
                             }
-
                             return null;
                           },
                         ),
 
                         const SizedBox(height: 32),
 
-                        // Bouton de connexion
                         SizedBox(
                           width: double.infinity,
                           height: 56,
                           child: ElevatedButton(
-                            onPressed: _chargement
-                                ? null
-                                : _seConnecter,
+                            onPressed:
+                                _chargement ? null : _seConnecter,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: couleurNoir,
                               foregroundColor: Colors.white,
@@ -269,8 +296,7 @@ class _ConnexionPageState extends State<ConnexionPage> {
                                 ? const SizedBox(
                                     width: 23,
                                     height: 23,
-                                    child:
-                                        CircularProgressIndicator(
+                                    child: CircularProgressIndicator(
                                       color: Colors.white,
                                       strokeWidth: 2,
                                     ),
@@ -280,8 +306,7 @@ class _ConnexionPageState extends State<ConnexionPage> {
                                     style: TextStyle(
                                       fontSize: 12,
                                       letterSpacing: 2,
-                                      fontWeight:
-                                          FontWeight.w600,
+                                      fontWeight: FontWeight.w600,
                                     ),
                                   ),
                           ),
