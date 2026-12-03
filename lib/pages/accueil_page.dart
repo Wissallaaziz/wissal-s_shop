@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'profil_page.dart';
 import 'acheter_page.dart';
 import 'panier_page.dart';
 
@@ -95,15 +95,6 @@ class _AccueilPageState extends State<AccueilPage> {
   }
 
   Widget _construirePageProfil() {
-    return const Center(
-      child: Text(
-        'Mon profil',
-        style: TextStyle(
-          fontSize: 18,
-          fontFamily: 'serif',
-          color: Color(0xFF22201E),
-        ),
-      ),
-    );
-  }
+  return const ProfilPage();
+}
 }
