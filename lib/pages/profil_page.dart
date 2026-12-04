@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-
 import '../services/authentification_service.dart';
 import 'connexion_page.dart';
 
@@ -25,6 +24,8 @@ class _ProfilPageState extends State<ProfilPage> {
       FirebaseFirestore.instance;
 
   bool _chargement = true;
+  bool _modeModification = false;
+  bool _enregistrement = false;
 
   @override
   void initState() {
@@ -55,10 +56,12 @@ class _ProfilPageState extends State<ProfilPage> {
 
         _dateNaissanceController.text =
             donnees['dateNaissance'] ?? '';
-        _adresseController.text = donnees['adresse'] ?? '';
+        _adresseController.text =
+            donnees['adresse'] ?? '';
         _codePostalController.text =
             donnees['codePostal'] ?? '';
-        _villeController.text = donnees['ville'] ?? '';
+        _villeController.text =
+            donnees['ville'] ?? '';
       }
     } catch (e) {
       _afficherMessage('Impossible de charger le profil.');
@@ -83,22 +86,56 @@ class _ProfilPageState extends State<ProfilPage> {
       return;
     }
 
+    setState(() {
+      _enregistrement = true;
+    });
+
     try {
       await _baseDeDonnees
           .collection('utilisateurs')
           .doc(utilisateur.uid)
-          .set({
-        'email': utilisateur.email ?? '',
-        'dateNaissance': _dateNaissanceController.text.trim(),
+          .update({
+        'dateNaissance':
+            _dateNaissanceController.text.trim(),
         'adresse': _adresseController.text.trim(),
-        'codePostal': _codePostalController.text.trim(),
+        'codePostal':
+            _codePostalController.text.trim(),
         'ville': _villeController.text.trim(),
-      }, SetOptions(merge: true));
+      });
+
+      if (!mounted) return;
+
+      setState(() {
+        _modeModification = false;
+        _enregistrement = false;
+      });
 
       _afficherMessage('Profil enregistré avec succès.');
     } catch (e) {
-      _afficherMessage('Erreur lors de l’enregistrement.');
+      if (!mounted) return;
+
+      setState(() {
+        _enregistrement = false;
+      });
+
+      _afficherMessage(
+        'Erreur lors de l’enregistrement.',
+      );
     }
+  }
+
+  void _activerModification() {
+    setState(() {
+      _modeModification = true;
+    });
+  }
+
+  void _annulerModification() {
+    _chargerProfil();
+
+    setState(() {
+      _modeModification = false;
+    });
   }
 
   Future<void> _seDeconnecter() async {
@@ -115,7 +152,9 @@ class _ProfilPageState extends State<ProfilPage> {
         (route) => false,
       );
     } catch (e) {
-      _afficherMessage('Erreur lors de la déconnexion.');
+      _afficherMessage(
+        'Erreur lors de la déconnexion.',
+      );
     }
   }
 
@@ -137,6 +176,7 @@ class _ProfilPageState extends State<ProfilPage> {
       padding: const EdgeInsets.only(bottom: 18),
       child: TextFormField(
         controller: controller,
+        enabled: _modeModification,
         keyboardType: type,
         decoration: InputDecoration(
           labelText: titre,
@@ -150,10 +190,12 @@ class _ProfilPageState extends State<ProfilPage> {
           if (valeur == null || valeur.trim().isEmpty) {
             return messageErreur;
           }
+
           if (titre == 'Code postal' &&
               !RegExp(r'^\d+$').hasMatch(valeur.trim())) {
             return 'Le code postal doit contenir uniquement des chiffres.';
           }
+
           return null;
         },
       ),
@@ -197,7 +239,9 @@ class _ProfilPageState extends State<ProfilPage> {
                 color: couleurNoir,
               ),
             ),
+
             const SizedBox(height: 25),
+
             const Text(
               'Informations personnelles',
               style: TextStyle(
@@ -206,7 +250,9 @@ class _ProfilPageState extends State<ProfilPage> {
                 color: couleurNoir,
               ),
             ),
+
             const SizedBox(height: 20),
+
             TextFormField(
               initialValue: utilisateur?.email ?? '',
               readOnly: true,
@@ -219,7 +265,9 @@ class _ProfilPageState extends State<ProfilPage> {
                 ),
               ),
             ),
+
             const SizedBox(height: 18),
+
             TextFormField(
               initialValue: '••••••••',
               readOnly: true,
@@ -233,48 +281,117 @@ class _ProfilPageState extends State<ProfilPage> {
                 ),
               ),
             ),
+
             const SizedBox(height: 18),
+
             _construireChamp(
               titre: 'Date de naissance',
               controller: _dateNaissanceController,
-              messageErreur: 'Veuillez saisir votre date de naissance.',
+              messageErreur:
+                  'Veuillez saisir votre date de naissance.',
             ),
+
             _construireChamp(
               titre: 'Adresse',
               controller: _adresseController,
-              messageErreur: 'Veuillez saisir votre adresse.',
+              messageErreur:
+                  'Veuillez saisir votre adresse.',
             ),
+
             _construireChamp(
               titre: 'Code postal',
               controller: _codePostalController,
-              messageErreur: 'Veuillez saisir votre code postal.',
+              messageErreur:
+                  'Veuillez saisir votre code postal.',
               type: TextInputType.number,
             ),
+
             _construireChamp(
               titre: 'Ville',
               controller: _villeController,
-              messageErreur: 'Veuillez saisir votre ville.',
+              messageErreur:
+                  'Veuillez saisir votre ville.',
             ),
+
             const SizedBox(height: 10),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: _sauvegarderProfil,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: couleurNoir,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+
+            if (!_modeModification)
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: _activerModification,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: couleurNoir,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 16,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  child: const Text(
+                    'Modifier',
+                    style: TextStyle(fontSize: 15),
                   ),
                 ),
-                child: const Text(
-                  'Enregistrer les modifications',
-                  style: TextStyle(fontSize: 15),
+              ),
+
+            if (_modeModification) ...[
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: _enregistrement
+                      ? null
+                      : _sauvegarderProfil,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: couleurNoir,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 16,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  child: _enregistrement
+                      ? const CircularProgressIndicator(
+                          color: Colors.white,
+                        )
+                      : const Text(
+                          'Enregistrer',
+                          style: TextStyle(fontSize: 15),
+                        ),
                 ),
               ),
-            ),
+
+              const SizedBox(height: 10),
+
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  onPressed: _enregistrement
+                      ? null
+                      : _annulerModification,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: couleurNoir,
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 16,
+                    ),
+                    side: const BorderSide(
+                      color: couleurNoir,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  child: const Text('Annuler'),
+                ),
+              ),
+            ],
+
             const SizedBox(height: 15),
+
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
@@ -283,8 +400,12 @@ class _ProfilPageState extends State<ProfilPage> {
                 label: const Text('Se déconnecter'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: couleurNoir,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  side: const BorderSide(color: couleurNoir),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 16,
+                  ),
+                  side: const BorderSide(
+                    color: couleurNoir,
+                  ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),

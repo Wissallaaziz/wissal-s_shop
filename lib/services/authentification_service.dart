@@ -10,14 +10,16 @@ class AuthentificationService {
     try {
       final resultat =
           await _authentification.signInWithEmailAndPassword(
-        email: email,
+        email: email.trim(),
         password: motDePasse,
       );
 
       return resultat.user;
-   } on FirebaseAuthException {
-  return null;
-   }
+    } on FirebaseAuthException catch (e) {
+      throw Exception(
+        'Erreur d’authentification : ${e.message}',
+      );
+    }
   }
 
   Future<void> seDeconnecter() async {

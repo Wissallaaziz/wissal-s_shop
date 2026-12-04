@@ -1,12 +1,16 @@
+
 import 'package:flutter/material.dart';
 import '../models/vetement.dart';
 import '../services/panier_service.dart';
+
 class DetailVetementPage extends StatelessWidget {
   final Vetement vetement;
+  final String role;
 
   const DetailVetementPage({
     super.key,
     required this.vetement,
+    required this.role,
   });
 
   @override
@@ -105,31 +109,31 @@ class DetailVetementPage extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                
-onPressed: () async {
-  try {
-    await PanierService().ajouterAuPanier(vetement);
+                onPressed: () async {
+                  try {
+                    await PanierService().ajouterAuPanier(vetement);
 
-    if (!context.mounted) return;
+                    if (!context.mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Vêtement ajouté au panier.'),
-      ),
-    );
-  } catch (e) {
-    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Vêtement ajouté au panier.',
+                        ),
+                      ),
+                    );
+                  } catch (e) {
+                    if (!context.mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Impossible d’ajouter ce vêtement au panier.',
-        ),
-      ),
-    );
-  }
-},
-
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Impossible d’ajouter ce vêtement au panier.',
+                        ),
+                      ),
+                    );
+                  }
+                },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: couleurNoir,
                   foregroundColor: Colors.white,
@@ -152,7 +156,10 @@ onPressed: () async {
     );
   }
 
-  Widget _construireInformation(String titre, String valeur) {
+  Widget _construireInformation(
+    String titre,
+    String valeur,
+  ) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(

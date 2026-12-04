@@ -1,0 +1,7 @@
+0 Haut
+1 Pantalon
+2 Short
+3 Robe
+4 Jupe
+5 Veste
+6 Autre

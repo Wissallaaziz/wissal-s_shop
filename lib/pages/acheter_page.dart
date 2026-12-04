@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
-
 import '../models/vetement.dart';
 import '../services/vetement_service.dart';
 import 'detail_vetement_page.dart';
 
 class AcheterPage extends StatelessWidget {
-  const AcheterPage({super.key});
+  final String role;
+
+  const AcheterPage({
+    super.key,
+    required this.role,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -66,6 +70,7 @@ class AcheterPage extends StatelessWidget {
                     builder: (context) {
                       return DetailVetementPage(
                         vetement: vetement,
+                        role: role,
                       );
                     },
                   ),

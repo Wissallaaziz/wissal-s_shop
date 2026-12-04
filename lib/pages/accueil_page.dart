@@ -19,22 +19,22 @@ class AccueilPage extends StatefulWidget {
 class _AccueilPageState extends State<AccueilPage> {
   int _indexSelectionne = 0;
 
-  final List<String> _titres = [
-    'Acheter',
-    'Mon panier',
-    'Mon profil',
-  ];
+  List<String> get _titres => [
+        'Acheter',
+        'Mon panier',
+        'Mon profil',
+      ];
+
+  List<Widget> get _pages => [
+        AcheterPage(role: widget.role),
+        const PanierPage(),
+        const ProfilPage(),
+      ];
 
   @override
   Widget build(BuildContext context) {
     const couleurFond = Color(0xFFF7F3ED);
     const couleurNoir = Color(0xFF22201E);
-
-    final List<Widget> pages = [
-      _construirePageAcheter(),
-      _construirePagePanier(),
-      _construirePageProfil(),
-    ];
 
     return Scaffold(
       backgroundColor: couleurFond,
@@ -52,23 +52,20 @@ class _AccueilPageState extends State<AccueilPage> {
           ),
         ),
       ),
-      body: pages[_indexSelectionne],
-      floatingActionButton: widget.role == 'admin'
-          ? FloatingActionButton(
-              backgroundColor: couleurNoir,
-              foregroundColor: Colors.white,
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) =>
-                        const AjouterVetementPage(),
-                  ),
-                );
-              },
-              child: const Icon(Icons.add),
-            )
-          : null,
+      body: _pages[_indexSelectionne],
+      floatingActionButton: FloatingActionButton(
+        backgroundColor: couleurNoir,
+        foregroundColor: Colors.white,
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const AjouterVetementPage(),
+            ),
+          );
+        },
+        child: const Icon(Icons.add),
+      ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _indexSelectionne,
         onTap: (index) {
@@ -103,17 +100,5 @@ class _AccueilPageState extends State<AccueilPage> {
         ],
       ),
     );
-  }
-
-  Widget _construirePageAcheter() {
-    return const AcheterPage();
-  }
-
-  Widget _construirePagePanier() {
-    return const PanierPage();
-  }
-
-  Widget _construirePageProfil() {
-    return const ProfilPage();
   }
 }
